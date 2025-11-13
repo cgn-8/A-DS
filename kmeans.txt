@@ -1,0 +1,39 @@
+//kmeans
+from sklearn.datasets import load_iris
+import pandas as pd
+
+# Load the Iris dataset
+iris = load_iris()
+df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
+print("DataFrame Head:\n", df.head())
+print("DataFrame Info:\n", df.info())
+from sklearn.preprocessing import StandardScaler
+
+# Scale the features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(df)
+from sklearn.cluster import KMeans
+
+# Initialize K-Means with 3 clusters (since we have 3 classes in Iris dataset)
+kmeans = KMeans(n_clusters=3, random_state=42)
+kmeans.fit(X_scaled)
+
+# Get cluster labels
+cluster_labels = kmeans.labels_
+df['Cluster'] = cluster_labels
+
+# Cluster centers
+cluster_centers = kmeans.cluster_centers_
+print("Cluster Centers:\n", cluster_centers)
+from sklearn.metrics import adjusted_rand_score, silhouette_score
+
+# True labels from the dataset
+true_labels = iris.target
+
+# Adjusted Rand Index (ARI)
+ari = adjusted_rand_score(true_labels, cluster_labels)
+print(f"Adjusted Rand Index (ARI): {ari}")
+
+# Silhouette Score
+silhouette_avg = silhouette_score(X_scaled, cluster_labels)
+print(f"Silhouette Score: {silhouette_avg}")

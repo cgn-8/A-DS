@@ -1,0 +1,93 @@
+//subset sum
+// // Subset Sum
+// // a) Implement sum of subset algorithm
+// // 2 54 7 22 7 1
+ 
+// import java.util.*;
+
+// public class SubsetSum {
+//     public static void subsetSum(int[] arr, int k) {
+//         int n = arr.length;
+//         int[] result = new int[n];
+//         if (backtrack(arr, k, 0, result)) 
+//         {
+//             for (int bit : result)
+//                 System.out.print(bit);
+//             System.out.println();
+//         }
+//         else 
+//         {
+//             for (int bit : result)
+//                 System.out.print(0);
+//             System.out.println();
+//         }
+//     }
+// // 1 2 3 4 
+//     public static boolean backtrack(int[] arr, int remainingSum, int index, int[] result) {
+//         if (remainingSum == 0)
+//             return true;
+//         if (index == arr.length || remainingSum < 0)
+//             return false;
+//         result[index] = 1;
+//         if (backtrack(arr, remainingSum - arr[index], index + 1, result))
+//             return true;
+//         result[index] = 0;
+//         if (backtrack(arr, remainingSum, index + 1, result))
+//             return true;
+//         return false;
+//     }
+
+//     public static void main(String[] args) {
+//         Scanner sc = new Scanner(System.in);
+//         int n = sc.nextInt();
+//         int[] arr = new int[n];
+//         for (int i = 0; i < n; i++)
+//             arr[i] = sc.nextInt();
+//         int k = sc.nextInt();
+//         subsetSum(arr, k);
+//     }
+// }
+import java.util.*;
+
+public class SubsetSumAll {
+
+    public static void subsetSumAll(int[] arr, int k) {
+        List<List<Integer>> results = new ArrayList<>();
+        backtrack(arr, k, 0, new ArrayList<>(), results);
+
+        if (results.isEmpty()) {
+            System.out.println("No subsets found with sum " + k);
+        } else {
+            for (List<Integer> subset : results) {
+                System.out.println(subset);
+            }
+        }
+    }
+
+    private static void backtrack(int[] arr, int remainingSum, int index, List<Integer> current, List<List<Integer>> results) {
+        if (remainingSum == 0) {
+            results.add(new ArrayList<>(current));
+            return;
+        }
+        if (index >= arr.length || remainingSum < 0) {
+            return;
+        }
+
+        for (int i = index; i < arr.length; i++) {
+            current.add(i);
+            backtrack(arr, remainingSum - arr[i], i + 1, current, results);
+            current.remove(current.size() - 1);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+        int k = sc.nextInt();
+        subsetSumAll(arr, k);
+    }
+}

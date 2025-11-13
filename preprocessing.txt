@@ -1,0 +1,51 @@
+//preprocessing
+#load dataset
+import pandas as pd
+data = pd.read_csv("Iris.csv")
+print(data)
+#handling missing values
+print(data.isnull().sum())
+#handling missing values
+data['SepalLengthCm'].fillna(data['SepalLengthCm'].mean(),inplace=True)
+data['PetalLengthCm'].fillna(data['PetalWidthCm'].mean(),inplace=True)
+print(data.isnull().sum())
+data.dropna(inplace=True)
+print(data.isnull().sum())
+
+data.drop_duplicates(inplace=True)
+print(data)
+df_encoded = pd.get_dummies(data, columns=['Species'], drop_first=True)
+print("Encoded DataFrame Head:\n", df_encoded.head())
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+data_scaled = pd.DataFrame(scaler.fit_transform(data.select_dtypes(include=['float64','int64'])),columns=data.select_dtypes(include=['float64','int64']).columns)
+print(data_scaled.head())
+import matplotlib.pyplot as plt
+# Histogram of SepalLengthCm
+plt.hist(data['SepalLengthCm'], bins=20, edgecolor='red')
+plt.title('Distribution of Sepal Length')
+plt.xlabel('Sepal Length (cm)')
+plt.ylabel('Frequency')
+plt.show()
+import seaborn as sns
+# Box plot of SepalLengthCm grouped by Species
+sns.boxplot(x='Species', y='SepalLengthCm', data=data)
+plt.title('Box Plot of Sepal Length by Species')
+plt.xlabel('Species')
+plt.ylabel('Sepal Length (cm)')
+plt.show()
+# Scatter plot of SepalLengthCm vs SepalWidthCm colored by Species
+sns.scatterplot(x='SepalLengthCm', y='SepalWidthCm', hue='Species', data=data)
+plt.title('Scatter Plot of Sepal Length vs Sepal Width')
+plt.xlabel('Sepal Length (cm)')
+plt.ylabel('Sepal Width (cm)')
+plt.show()
+# Pair plot to visualize relationships between all numerical features
+sns.pairplot(data, hue='Species')
+plt.suptitle('Pair Plot of Iris Dataset', y=1.02)
+plt.show()
+# Correlation heatmap
+corr = data.drop(columns=['Id', 'Species']).corr()
+sns.heatmap(corr, annot=True, cmap='coolwarm', linewidths=1)
+plt.title('Correlation Heatmap')
+plt.show()

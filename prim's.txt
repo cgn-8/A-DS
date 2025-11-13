@@ -1,0 +1,74 @@
+import java.util.*;
+public class Prims{
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter n value: ");
+        int n = sc.nextInt();
+        int[][] cost = new int[n + 1][n + 1];
+        int[][] t = new int[2][n];
+        int[] near = new int[n + 1];
+        
+        System.out.println("Enter Elements (Adjacency Matrix):");
+        for (int i = 1; i <= n; i++) 
+            for (int j = 1; j <= n; j++) 
+            {
+                cost[i][j] = sc.nextInt();
+                if (i != j && cost[i][j] == 0)
+                    cost[i][j] = Integer.MAX_VALUE;
+            }
+        
+        int min = Integer.MAX_VALUE, u = 0, v = 0;
+        for (int i = 1; i <= n; i++) 
+            for (int j = 1; j <= n; j++) 
+            {
+                
+                if (i != j && cost[i][j] < min) 
+                {
+                    min = cost[i][j];
+                    u = i;
+                    v = j;
+                }
+            }
+        
+        
+        t[0][1] = u;
+        t[1][1] = v;
+        int minCost = min;
+        
+        near[u] = 0;
+        near[v] = 0;
+        for (int i = 1; i <= n; i++) {
+            if (near[i] != 0) {
+                if (cost[i][u] < cost[i][v])
+                    near[i] = u;
+                else
+                    near[i] = v;
+            }
+        }
+        
+        for (int i = 2; i <= n - 1; i++) {
+            min = Integer.MAX_VALUE;
+            int k = 0;
+            for (int j = 1; j <= n; j++) {
+                if (near[j] != 0 && cost[j][near[j]] < min) {
+                    min = cost[j][near[j]];
+                    k = j;
+                }
+            }
+            t[0][i] = k;
+            t[1][i] = near[k];
+            minCost += min;
+            near[k] = 0;
+            for (int j = 1; j <= n; j++) {
+                if (near[j] != 0 && cost[j][k] < cost[j][near[j]])
+                    near[j] = k;
+            }
+        }
+        
+        System.out.println("Edges in the Minimum Spanning Tree:");
+        for (int i = 1; i <= n - 1; i++)
+            System.out.println("Vertices: " + t[0][i] + " - " + t[1][i]);
+        System.out.println("Minimum Cost = " + minCost);
+        sc.close();
+    }
+}

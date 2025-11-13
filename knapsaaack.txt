@@ -1,0 +1,71 @@
+//knapsaack
+import java.util.*;
+public class knapsack 
+{
+    public static void main(String[] args) 
+    {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        float []p = new float[n];
+        float []w = new float[n];
+        float []r = new float[n];
+         
+        System.out.println("Enter " + n + " profit inputs:");
+        for (int i = 0; i < n; i++)
+            p[i] = sc.nextFloat();
+        
+        System.out.println("Enter " + n + " weight inputs:");
+        for (int i = 0; i < n; i++)
+            w[i] = sc.nextFloat();
+
+        for (int i = 0; i < n; i++)
+            r[i] = p[i] / w[i];
+
+        for(int i=0; i<n-1; i++)
+            for(int j=0; j<n-i-1; j++)
+            {
+                if(r[j]<r[j+1])
+                {
+                    float temp = r[j];
+                    r[j] = r[j+1];
+                    r[j+1] = temp;
+
+                    temp = w[j];
+                    w[j] = w[j+1];
+                    w[j+1] = temp;
+
+                    temp = p[j];
+                    p[j] = p[j+1];
+                    p[j+1] = temp;
+                }
+            }
+        float profit = 0;
+        System.err.println("Enter M: ");
+        int m = sc.nextInt();
+        int tp=m;
+        float x[] = new float[n];
+        for(int i=0; i<n; i++)
+        {
+            if(w[i]<=tp)
+            {
+                tp-=w[i];
+                profit+=p[i];
+                x[i] = 1;
+            }
+            else
+            {
+                x[i] =  (float)tp / w[i];
+                profit+=p[i]*x[i];
+                tp = 0;
+                break;
+            }
+        }
+        System.out.println("The X Array:");
+        for (int i = 0; i < n; i++)
+            System.out.print(x[i] + " ");
+        System.out.println();
+        System.out.printf("The Profit: %.2f\n", profit);
+        
+        
+    }    
+}

@@ -1,0 +1,40 @@
+//RFE
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.feature_selection import RFE
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+
+# Load the Iris dataset
+iris = load_iris()
+X = pd.DataFrame(iris.data, columns=iris.feature_names)
+y = iris.target
+
+# Standardize features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Visualize all features before RFE
+sns.pairplot(pd.concat([pd.DataFrame(X_scaled, columns=iris.feature_names), pd.Series(y, name="target")], axis=1),
+             hue="target", corner=True)
+plt.suptitle("Feature Distribution Before RFE", y=1.02)
+plt.show()
+
+# RFE with Logistic Regression
+model = LogisticRegression(max_iter=200)
+rfe = RFE(model, n_features_to_select=2)
+X_rfe = rfe.fit_transform(X_scaled, y)
+
+# Get selected feature names
+selected_features = X.columns[rfe.support_]
+print("Selected Features after RFE:", list(selected_features))
+
+# Visualize selected features after RFE
+X_selected_df = pd.DataFrame(X_rfe, columns=selected_features)
+X_selected_df["target"] = y
+sns.pairplot(X_selected_df, hue="target", corner=True)
+plt.suptitle("Feature Distribution After RFE", y=1.02)
+plt.show()

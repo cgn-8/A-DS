@@ -1,0 +1,58 @@
+//random forest
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+data = pd.read_csv("LoanApprovalPrediction.csv")
+# ==========================
+# 1. Data Preprocessing
+# ==========================
+
+# Fill missing categorical values with mode
+for col in data.select_dtypes(include="object").columns:
+    data[col].fillna(data[col].mode()[0], inplace=True)
+
+# Fill missing numerical values with median
+for col in data.select_dtypes(include=["int64", "float64"]).columns:
+    data[col].fillna(data[col].median(), inplace=True)
+
+# Encode categorical variables. pd.get_dummies performs one hot encoding
+#drop_first=True removes the first dummy column for each categorical variable.
+data = pd.get_dummies(data, drop_first=True)
+# Separate features and target
+X = data.drop("Loan_Status_Y", axis=1)   # Assuming 'Loan_Status' is target (Y=Approved, N=Not Approved)
+y = data["Loan_Status_Y"]
+# ==========================
+# 2. Train-Test Split
+# ==========================
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+# ==========================
+# 3. Random Forest Model
+# ==========================
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+rf = RandomForestClassifier(
+    n_estimators=100, random_state=42, max_depth=None, min_samples_split=2
+)
+rf.fit(X_train, y_train)
+# Predictions
+y_pred = rf.predict(X_test)
+# ==========================
+# 4. Model Evaluation
+# ==========================
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# Confusion Matrix
+cm = confusion_matrix(y_test, y_pred)
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=["Rejected", "Approved"], yticklabels=["Rejected", "Approved"])
+plt.title("Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()

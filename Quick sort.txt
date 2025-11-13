@@ -1,0 +1,51 @@
+//quick sort
+import java.util.Scanner;
+
+public class Task1_b {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int arr[] = new int[n+1];
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+        arr[n] = Integer.MAX_VALUE;
+        long start = System.nanoTime();
+        quickSort(arr,0,n-1);
+        long end = System.nanoTime();
+        long duration = end-start;
+        System.out.println(duration);
+    }
+    public static void quickSort(int[] arr,int low,int high) {
+        if(low<high) {
+            int x = partitionPos(arr,low,high);
+            quickSort(arr, low, x-1);
+            quickSort(arr, x+1, high);
+        }
+    }
+    public static int partitionPos(int[] arr,int low,int high) {
+        int i=low,j=high+1;
+        int pivot = arr[low];
+        do{
+            do{
+                i++;
+            }while(arr[i]<=pivot);
+            do{
+                j--;
+            }while(arr[j]>pivot);
+            if(i<j) {
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }while(i<j);
+        if(i>j) {
+            int temp = arr[j];
+            arr[j] = pivot;
+            arr[low] = temp;
+        }
+        for(int p=0;p<arr.length;p++) System.out.print(arr[p]+" ");
+        System.out.println();
+        return j;
+    }
+}

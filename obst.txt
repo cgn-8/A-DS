@@ -1,0 +1,78 @@
+import java.util.Scanner;
+
+public class OBST {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int m = n+1;
+        int p [] = new int[m];
+        int q [] = new int[m];
+        System.out.println("Enter internal nodes");
+        for(int i = 1;i<m;i++)  p[i] = sc.nextInt();
+        System.out.println("Enter External nodes");
+        for(int i = 0;i<m;i++)  q[i] = sc.nextInt();
+        int w [][] = new int[m][m];
+        int c [][] = new int[m][m];
+        int r [][] = new int[m][m];
+        for(int i = 0;i<m;i++){
+            w[i][i] = q[i];
+            c[i][i] = r[i][i] = 0;
+        }
+        for(int k = 1;k<m;k++){
+            int i = 0;
+            int j = k;
+            for(int l = 0;l<m-k;l++){
+                w[i][j] = p[j]+q[j]+w[i][j-1];
+                i++;
+                j++;
+            }
+            i = 0;
+            j = k;
+            for(int l = 0;l<m-k;l++){
+                int min = Integer.MAX_VALUE;
+                int idx =-1;
+                for(int t = i+1;t<=j;t++){
+                    int dist = c[i][t-1] + c[t][j];
+                    if(min > dist){
+                        idx = t;
+                        min = dist;
+                    }
+                }
+                r[i][j] = idx;
+                c[i][j] = min+w[i][j];
+                i++;
+                j++;
+            }
+        }
+        for(int k = 0;k<m;k++){
+            System.out.println("-----------------------------------------------------------");
+            int i = 0;
+            int j = k;
+            for(int l = 0;l<m-k;l++){
+                System.out.print(c[i][j]+" |");
+                i++;
+                j++;
+            }
+            System.out.println();
+             i = 0;
+             j = k;
+            for(int l = 0;l<m-k;l++){
+                System.out.print(w[i][j]+" |");
+                i++;
+                j++;
+            }
+            System.out.println();
+             i = 0;
+             j = k;
+            for(int l = 0;l<m-k;l++){
+                System.out.print(r[i][j]+" |");
+                i++;
+                j++;
+            }
+            System.out.println();
+        }
+        System.out.println("Total cost :"+w[0][n]);
+        System.out.println("Root node : "+r[0][n]);
+        sc.close();
+    }
+}

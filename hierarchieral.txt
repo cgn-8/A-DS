@@ -1,0 +1,35 @@
+//hierarchieral
+# Import necessary libraries
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from scipy.cluster.hierarchy import dendrogram, linkage
+from scipy.cluster.hierarchy import fcluster
+# Load the iris dataset
+iris = load_iris()
+data = pd.DataFrame(iris.data, columns=iris.feature_names)
+# Standardize the data
+scaler = StandardScaler()
+scaled_data = scaler.fit_transform(data)
+# Perform hierarchical clustering using Ward's method
+Z = linkage(scaled_data, method='ward')
+# Plot the dendrogram
+plt.figure(figsize=(10, 7))
+plt.title("Dendrogram for Iris Dataset")
+dendrogram(Z, labels=iris.target)
+plt.show()
+# Form clusters (cutting the dendrogram at a specific level)
+# Let's say we want 3 clusters (since Iris has 3 species)
+clusters = fcluster(Z, 3, criterion='maxclust')
+# Add the clusters to the original data for comparison
+data['Cluster'] = clusters
+data['Species'] = iris.target
+# Compare the clustering result with actual species labels
+print(data.groupby(['Cluster', 'Species']).size())
+# Evaluate the clustering performance (e.g., silhouette score)
+from sklearn.metrics import adjusted_rand_score, silhouette_score
+silhouette_avg = silhouette_score(scaled_data, clusters)
+print(f"Silhouette Score: {silhouette_avg}")
